@@ -11,7 +11,7 @@
 
   function getConfig() {
     return Object.freeze({
-      apiBaseUrl: String(runtimeConfig.apiBaseUrl || "").trim().replace(/\\/+$/, ""),
+      apiBaseUrl: String(runtimeConfig.apiBaseUrl || "").trim().replace(/\/+$/, ""),
       timeoutMs: Number(runtimeConfig.timeoutMs) > 0 ? Number(runtimeConfig.timeoutMs) : DEFAULT_TIMEOUT_MS,
       enabled: Boolean(String(runtimeConfig.apiBaseUrl || "").trim())
     });
@@ -36,7 +36,7 @@
 
   async function request(path, { query = {}, signal } = {}) {
     const baseUrl = requireBaseUrl();
-    const url = new URL(baseUrl + "/" + String(path).replace(/^\\/+/, ""));
+    const url = new URL(baseUrl + "/" + String(path).replace(/^\/+/, ""));
     for (const [key, value] of Object.entries(query)) {
       if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
     }
