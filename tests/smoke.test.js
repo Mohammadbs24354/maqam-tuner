@@ -4,10 +4,17 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+const tonebaseClient = fs.readFileSync(path.join(root, "tonebase-client.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 
 new Function(app);
+new Function(tonebaseClient);
+assert.match(html, /tonebase-config\\.js[\\s\\S]*tonebase-client\\.js[\\s\\S]*app\\.js/, "ToneBase configuration and adapter must load before the tuner");
+for (const method of ["listFamilies", "listInstruments", "listLibraries", "listPresets", "listSamples"]) {
+  assert.match(tonebaseClient, new RegExp(method), "ToneBase adapter must expose " + method);
+}
+assert.doesNotMatch(tonebaseClient, /API_ADMIN_TOKEN|Authorization/i, "browser adapter must never contain admin credentials");
 
 const start = app.indexOf("  function autoCorrelate(");
 const end = app.indexOf("\n  function tick()", start);
