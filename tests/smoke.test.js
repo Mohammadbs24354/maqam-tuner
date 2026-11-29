@@ -10,7 +10,7 @@ const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 
 new Function(app);
 new Function(tonebaseClient);
-assert.match(html, /tonebase-config\\.js[\\s\\S]*tonebase-client\\.js[\\s\\S]*app\\.js/, "ToneBase configuration and adapter must load before the tuner");
+assert.match(html, /tonebase-config\.js[\s\S]*tonebase-client\.js[\s\S]*app\.js/, "ToneBase configuration and adapter must load before the tuner");
 for (const method of ["listFamilies", "listInstruments", "listLibraries", "listPresets", "listSamples"]) {
   assert.match(tonebaseClient, new RegExp(method), "ToneBase adapter must expose " + method);
 }
