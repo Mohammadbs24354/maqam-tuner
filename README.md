@@ -214,7 +214,7 @@ The main branch is deployed to GitHub Pages by GitHub Actions. The optional Tone
 2. node tests/smoke.test.js
 3. GitHub Pages artifact upload and deployment
 
-GitHub Pages is a static hosting platform. If the application later requires server-side functionality, move those responsibilities to a dedicated backend or managed service rather than trying to run them on GitHub Pages.
+GitHub Pages remains static. Optional catalog and audio delivery are provided by the separately deployed ToneBase REST API; configure its HTTPS base URL in `tonebase-config.js` and allow the exact GitHub Pages origin through the backend CORS allowlist.
 
 ## Roadmap
 
