@@ -5,7 +5,7 @@
 - **Live tuner:** microphone-based pitch detection, string reference tones, cents deviation, and editable string frequencies.
 - **Maqam explorer:** interactive scale degrees, quarter-tone notes, instrument voices, and octave transposition.
 - **Rhythm studio:** playable drum pads, ready-made Eastern and Western patterns, tempo control, and keyboard shortcuts.
-- **Nature sounds:** eight real field recordings from public-domain or CC0 sources, with volume, loop, and stop controls.
+- **Nature sounds:** eleven real field recordings from public-domain or CC0 sources, with volume, loop, and stop controls.
 
 **Live application:** https://mohammadbs24354.github.io/maqam-tuner/  
 **Source code:** https://github.com/Mohammadbs24354/maqam-tuner
@@ -86,7 +86,7 @@ The tempo control ranges from 50 to 180 BPM. Users can also play individual perc
 
 ## Nature sound library
 
-The page offers eight genuine field recordings: forest birds, an American crow, rainforest ambience, beach waves, a flowing stream, rain and thunder, howling wind, and rain. These are recordings, not generated sounds. They stream on demand from Wikimedia Commons and are selected for Public Domain or CC0 licensing. Volume, looping, and stop controls are provided.
+The page offers eleven genuine field recordings: forest birds, an American crow, rainforest ambience, beach waves, a flowing stream, rain and thunder, howling wind, and rain. These are recordings, not generated sounds. They stream on demand from Wikimedia Commons and are selected for Public Domain or CC0 licensing. Volume, looping, and stop controls are provided.
 
 See [assets/audio/effects/ATTRIBUTION.md](assets/audio/effects/ATTRIBUTION.md) for the individual sources and licence details.
 
@@ -99,8 +99,9 @@ See [assets/audio/effects/ATTRIBUTION.md](assets/audio/effects/ATTRIBUTION.md) f
 - MediaDevices API (getUserMedia)
 - GitHub Actions
 - GitHub Pages
+- Optional ToneBase REST API adapter (read-only)
 
-There is no framework, package manager, build step, backend service, database, or API key required by the current application.
+The tuner remains a static browser application. ToneBase is an optional remote catalog/audio service; no backend secret or admin token is exposed to the browser.
 
 ## Run locally
 
@@ -161,7 +162,7 @@ These are automated source-level and algorithm tests. They do **not** replace re
 
 - index.html contains the page structure and Arabic UI.
 - styles.css contains the visual system and responsive layouts.
-- app.js contains tuner logic, maqam playback, sample loading, drum synthesis, rhythm scheduling, nature recording playback, and navigation.
+- app.js contains tuner logic, maqam playback, sample loading, drum synthesis, rhythm scheduling, nature recording playback, and navigation.\n- tonebase-config.js and tonebase-client.js provide an optional, read-only API connection to ToneBase.
 - assets/audio contains the recorded instrument samples and their attribution details.
 - tests/smoke.test.js contains the Node.js smoke tests.
 - .github/workflows/deploy.yml validates the JavaScript, runs the tests, and deploys the site to GitHub Pages on pushes to main.
@@ -207,13 +208,13 @@ The repository does not currently declare a project-wide software license. Do no
 
 ## Deployment
 
-The main branch is deployed to GitHub Pages by GitHub Actions. The workflow runs:
+The main branch is deployed to GitHub Pages by GitHub Actions. The optional ToneBase adapter is disabled until a deployed HTTPS API URL is configured in tonebase-config.js. The workflow runs:
 
 1. node --check app.js
 2. node tests/smoke.test.js
 3. GitHub Pages artifact upload and deployment
 
-GitHub Pages is a static hosting platform. If the application later requires server-side functionality, move those responsibilities to a dedicated backend or managed service rather than trying to run them on GitHub Pages.
+GitHub Pages remains static. Optional catalog and audio delivery are provided by the separately deployed ToneBase REST API; configure its HTTPS base URL in `tonebase-config.js` and allow the exact GitHub Pages origin through the backend CORS allowlist.
 
 ## Roadmap
 
@@ -223,3 +224,10 @@ GitHub Pages is a static hosting platform. If the application later requires ser
 - [ ] Expand instrument sample coverage and add robust sample-loading fallbacks.
 - [ ] Test microphone and audio behavior across desktop and mobile browsers.
 - [ ] Consider optional accounts and cloud synchronization only when needed.
+
+
+## Optional ToneBase backend
+
+The frontend includes a read-only adapter for the ToneBase API. Configure `window.TONEBASE_CONFIG.apiBaseUrl` in `tonebase-config.js` with the deployed HTTPS API root ending in `/api/v1`. The adapter exposes `window.ToneBaseClient` methods for families, instruments, public libraries, presets, and published samples. It preserves the existing local tuner behavior when the API URL is empty.
+
+The browser adapter never sends admin credentials and never calls protected `/admin/*` endpoints. See [ToneBase integration contract](docs/tonebase-integration.md). The API deployment must allow the GitHub Pages origin through its exact CORS allowlist before the frontend URL is enabled.
