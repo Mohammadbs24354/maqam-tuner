@@ -14,6 +14,7 @@
   <script src="tonebase-config.js" defer></script>
   <script src="tonebase-client.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="midi-controller.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -22,6 +23,7 @@
       <button type="button" class="nav-link active" data-page="tunerPage" aria-current="page">موالف الآلات</button>
       <button type="button" class="nav-link" data-page="maqamPage">المقامات</button>
       <button type="button" class="nav-link" data-page="drumsPage">الدرامز</button>
+      <button type="button" class="nav-link" data-page="midiPage">لوحة MIDI</button>
       <button type="button" class="nav-link" data-page="effectsPage">أصوات الطبيعة</button>
     </nav>
     <span class="top-note"><span class="live-dot"></span> استمع، اضبط، واعزف</span>
@@ -217,6 +219,46 @@
         </section>
         <p id="drumNowPlaying" class="drum-now-playing" aria-live="polite">اختر صوتاً للعزف أو شغّل إيقاعاً جاهزاً.</p>
         <p class="drum-note">الأصوات مولّدة داخل المتصفح ولا تحتاج إلى ملفات صوتية أو إذن الميكروفون. أوقف الإيقاع قبل مغادرة الصفحة.</p>
+      </section>
+    </div>
+    <div id="midiPage" class="site-page" aria-label="صفحة لوحة مفاتيح MIDI" hidden>
+      <section class="midi-section" aria-labelledby="midiTitle">
+        <div class="midi-heading">
+          <span class="section-kicker">05 / الاتصال الموسيقي</span>
+          <h2 id="midiTitle">لوحة مفاتيح MIDI</h2>
+          <p>حوّل شاشة اللمس إلى لوحة تحكم ترسل النغمات إلى برنامج الموسيقى على الكمبيوتر.</p>
+        </div>
+        <div class="midi-status-card">
+          <div class="midi-status-copy"><span class="midi-status-dot" id="midiStatusDot"></span><div><strong id="midiStatusTitle">غير متصل</strong><small id="midiStatusText">اضغط «الاتصال» للبحث عن مخارج MIDI المتاحة.</small></div></div>
+          <div class="midi-connection-actions"><button type="button" class="primary-button" id="midiConnect">الاتصال بأجهزة MIDI</button><button type="button" class="secondary-button" id="midiDisconnect" disabled>قطع الاتصال</button></div>
+        </div>
+        <div class="midi-workspace">
+          <section class="midi-device-panel" aria-label="إعدادات MIDI">
+            <h3>إعدادات الاتصال</h3>
+            <label for="midiOutputSelect">جهاز الإخراج</label>
+            <select id="midiOutputSelect" disabled><option value="">لا توجد أجهزة بعد</option></select>
+            <label for="midiChannel">قناة MIDI</label>
+            <select id="midiChannel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10 · Percussion</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option></select>
+            <label for="midiVelocity">قوة العزف (Velocity)</label>
+            <div class="midi-range-row"><input id="midiVelocity" type="range" min="1" max="127" value="96"><output id="midiVelocityValue">96</output></div>
+            <label for="midiBend">Pitch Bend</label>
+            <div class="midi-range-row"><input id="midiBend" type="range" min="-8192" max="8191" value="0"><output id="midiBendValue">0</output></div>
+            <label class="midi-toggle"><input id="midiSustain" type="checkbox" disabled> دواسة الاستدامة Sustain</label>
+            <button type="button" id="midiPanic" class="midi-panic" disabled>إيقاف جميع النغمات</button>
+            <p class="midi-device-note">هذه النسخة ترسل رسائل MIDI فقط؛ الصوت يصدر من الآلة الافتراضية داخل برنامج الكمبيوتر، وليس من هذه اللوحة.</p>
+          </section>
+          <section class="midi-keyboard-panel" aria-label="لوحة المفاتيح الموسيقية">
+            <div class="midi-keyboard-toolbar">
+              <div><strong>لوحة العزف</strong><small id="midiOctaveLabel">C3 – C5</small></div>
+              <div class="midi-octave-actions"><button type="button" id="midiOctaveDown" aria-label="خفض الأوكتاف">−</button><button type="button" id="midiOctaveUp" aria-label="رفع الأوكتاف">+</button></div>
+            </div>
+            <p class="midi-touch-hint">المس المفاتيح أو اضغط عليها مع الاستمرار. تدعم اللوحة اللمس المتعدد.</p>
+            <div class="midi-keys-scroll"><div id="midiKeys" class="midi-keys" role="group" aria-label="مفاتيح MIDI"></div></div>
+            <div class="midi-key-legend"><span><i class="midi-legend-white"></i> نغمة طبيعية</span><span><i class="midi-legend-black"></i> نصف درجة</span></div>
+            <p id="midiPlayingStatus" class="midi-playing-status" role="status" aria-live="polite">اختر جهاز MIDI ثم ابدأ العزف.</p>
+          </section>
+        </div>
+        <div class="midi-compatibility-note"><strong>ملاحظة التوافق</strong><p>إرسال MIDI من المتصفح يعتمد على دعم Web MIDI API، ويتطلب عادةً اتصال HTTPS ومتصفحاً متوافقاً. قد لا تتوفر هذه الواجهة في متصفحات Android؛ لذلك سيستخدم تطبيق Android النهائي واجهات MIDI الأصلية عبر USB وBluetooth بدلاً من الاعتماد على Web MIDI.</p></div>
       </section>
     </div>
     <div id="effectsPage" class="site-page" aria-label="صفحة الأصوات الطبيعية" hidden>
