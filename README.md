@@ -5,7 +5,7 @@
 - **Live tuner:** microphone-based pitch detection, string reference tones, cents deviation, and editable string frequencies.
 - **Maqam explorer:** interactive scale degrees, quarter-tone notes, instrument voices, and octave transposition.
 - **Rhythm studio:** playable drum pads, ready-made Eastern and Western patterns, tempo control, and keyboard shortcuts.
-- **Nature sounds:** eleven real field recordings from public-domain or CC0 sources, with volume, loop, and stop controls.
+- **MIDI controller:** touch-first virtual keyboard, Web MIDI output selection, channel, velocity, sustain, and pitch bend controls (where supported by the browser).\n- **Nature sounds:** eleven real field recordings from public-domain or CC0 sources, with volume, loop, and stop controls.
 
 **Live application:** https://mohammadbs24354.github.io/maqam-tuner/  
 **Source code:** https://github.com/Mohammadbs24354/maqam-tuner
