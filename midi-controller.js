@@ -63,7 +63,11 @@
     if(state.output){
       send([channelStatus(0xB0),123,0]);
       send([channelStatus(0xB0),120,0]);
+      send([channelStatus(0xB0),64,0]);
+      send([channelStatus(0xE0),0,64]);
     }
+    const sustain=$("midiSustain");if(sustain)sustain.checked=false;
+    const bend=$("midiBend");if(bend){bend.value="0";$("midiBendValue").textContent="0";}
     document.querySelectorAll(".midi-key.pressed").forEach(key=>key.classList.remove("pressed"));
   }
   function renderKeys() {
@@ -100,8 +104,9 @@
     select.replaceChildren();
     const outputs=state.access?Array.from(state.access.outputs.values()):[];
     if(!outputs.length){
+      releaseAll();
       const option=document.createElement("option");option.value="";option.textContent="لم يتم العثور على مخارج MIDI";select.append(option);
-      select.disabled=true;state.output=null;releaseAll();
+      select.disabled=true;state.output=null;
       status("متصل دون مخارج","لم يتم العثور على جهاز MIDI Output. تحقق من توصيل الكمبيوتر أو الواجهة.");
       updateControls();return;
     }
@@ -110,6 +115,7 @@
       option.textContent=output.name||("MIDI Output "+output.id);select.append(option);
     });
     const chosen=outputs.find(output=>output.id===previous)||outputs[0];
+    if(state.output&&state.output.id!==chosen.id)releaseAll();
     select.value=chosen.id;state.output=chosen;select.disabled=false;
     status("جاهز للإرسال","الجهاز المحدد: "+(chosen.name||"MIDI Output"),true);
     updateControls();
