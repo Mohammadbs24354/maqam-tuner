@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Check JavaScript syntax
-        run: node --check app.js && node --check tonebase-client.js
+        run: node --check app.js && node --check tonebase-client.js && node --check midi-controller.js
       - name: Run smoke tests
         run: node tests/smoke.test.js
 
