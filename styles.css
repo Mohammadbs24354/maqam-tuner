@@ -903,7 +903,7 @@ button{-webkit-tap-highlight-color:transparent}
 .midi-touch-hint{margin:10px 0;font-size:10px}
 .midi-keys-scroll{overflow-x:auto;direction:ltr;padding:4px 2px 12px;overscroll-behavior-inline:contain}
 .midi-keys{display:flex;align-items:stretch;gap:3px;min-width:720px;height:220px;direction:ltr;touch-action:pan-x;user-select:none}
-.midi-key{position:relative;flex:1;min-width:0;border-radius:0 0 7px 7px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding:0 1px 10px;cursor:pointer;touch-action:none;user-select:none;font:10px inherit}
+.midi-key{position:relative;flex:1;min-width:0;border-radius:0 0 7px 7px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding:0 1px 10px;cursor:pointer;touch-action:none;user-select:none;font:10px "IBM Plex Sans Arabic",sans-serif}
 .midi-key.white{z-index:1;background:linear-gradient(#fff,#e3e1d9);border:1px solid #aeb7c4;color:#29364a}
 .midi-key.black{z-index:2;flex:0 0 27px;max-width:27px;height:64%;margin:0 -15px 0;align-self:flex-start;background:linear-gradient(#56647a,#172438);border:1px solid #8290a5;color:#f2f5fa;box-shadow:0 5px 8px #0008}
 .midi-key small{font:9px Arial;color:inherit;min-height:10px}
