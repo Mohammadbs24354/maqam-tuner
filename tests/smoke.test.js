@@ -5,11 +5,14 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const tonebaseClient = fs.readFileSync(path.join(root, "tonebase-client.js"), "utf8");
+const midiController = fs.readFileSync(path.join(root, "midi-controller.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 
 new Function(app);
 new Function(tonebaseClient);
+new Function(midiController);
+assert.match(html, /app\.js[\s\S]*midi-controller\.js/, "MIDI controller module must load after the main application");
 assert.match(html, /tonebase-config\.js[\s\S]*tonebase-client\.js[\s\S]*app\.js/, "ToneBase configuration and adapter must load before the tuner");
 for (const method of ["listFamilies", "listInstruments", "listLibraries", "listPresets", "listSamples"]) {
   assert.match(tonebaseClient, new RegExp(method), "ToneBase adapter must expose " + method);
@@ -183,3 +186,19 @@ assert.match(css,/\.effects-grid/,"nature sound cards need a responsive grid");
 assert.match(css,/\.effect-card:focus-visible/,"sound effect controls must be keyboard accessible");
 
 assert.match(html,/11 تسجيلاً/, "nature library should communicate the expanded collection size");
+
+assert.match(html,/data-page="midiPage"/,"MIDI controller must be reachable from navigation");
+assert.match(html,/id="midiPage"/,"MIDI controller page must exist");
+for(const id of ["midiConnect","midiDisconnect","midiOutputSelect","midiChannel","midiVelocity","midiBend","midiSustain","midiPanic","midiOctaveUp","midiOctaveDown","midiKeys"])assert.match(html,new RegExp('id="'+id+'"'),"missing MIDI control: "+id);
+assert.match(midiController,/navigator\.requestMIDIAccess/,"MIDI connection must use the Web MIDI API when available");
+assert.match(midiController,/0x90/,"MIDI note-on messages must be sent");
+assert.match(midiController,/0x80/,"MIDI note-off messages must be sent");
+assert.match(midiController,/0xB0/,"MIDI control-change messages must be supported");
+assert.match(midiController,/0xE0/,"pitch bend messages must be supported");
+assert.match(midiController,/pointerdown/,"keyboard must support touch and pointer input");
+assert.match(midiController,/pointercancel/,"interrupted touch must release its MIDI note");
+assert.match(midiController,/function releaseAll/,"panic handling must release active notes");
+assert.match(midiController,/requestMIDIAccess\(\{sysex:false\}\)/,"MIDI access must not request SysEx permissions");
+assert.match(html,/متصفحات Android/,"browser MIDI limitations must be explained honestly");
+assert.match(css,/\.midi-keys/,"MIDI keyboard must have dedicated styling");
+assert.match(css,/\.midi-workspace/,"MIDI controller layout must be responsive");
